@@ -1112,47 +1112,23 @@ async function doRegister() {
             <div className="pay-box">
               <h3>Choisissez votre pack</h3>
               <p style={{fontSize:12,color:"var(--green)",marginBottom:14,fontWeight:600}}>✨ 1er suivi offert — rechargez quand vous voulez</p>
-              <button className="pack-btn" style={{background:"linear-gradient(135deg,#7a5af8,#5a3ad8)"}} onClick={()=>{
-                const win = window.open("https://monniz.shop/pay/f0320761-c4ee-4268-bcbb-0779257f7704","_blank");
-                if (!win) { window.location.href = "https://monniz.shop/pay/f0320761-c4ee-4268-bcbb-0779257f7704"; }
-                setDoc(doc(db,"admins",adminUser?.email||""),{pendingPayment:true,pendingPack:1},{merge:true});
-                setShowPayment(false);
-                toast("✅ Après paiement, contactez-nous sur WhatsApp","ok");
-              }}>
+              <button className="pack-btn" style={{background:"linear-gradient(135deg,#7a5af8,#5a3ad8)"}} onClick={()=>{ toast("Paiement en ligne bientôt disponible. Contactez-nous sur WhatsApp : +32460211559","ok"); }}>
                 <div className="pack-btn-left"><div className="pack-name">1 suivi</div><div className="pack-sub">9€ / suivi</div></div>
                 <div className="pack-price"><span style={{fontSize:14}}>5 900</span><span style={{fontSize:11,opacity:.7}}> FCFA</span></div>
               </button>
-              <button className="pack-btn" style={{background:"linear-gradient(135deg,#1a6fd4,#0d4fa0)"}} onClick={()=>{
-                const win = window.open("https://monniz.shop/pay/c5bf3736-9869-46ed-aed8-3d239ae77e0f","_blank");
-                if (!win) { window.location.href = "https://monniz.shop/pay/c5bf3736-9869-46ed-aed8-3d239ae77e0f"; }
-                setDoc(doc(db,"admins",adminUser?.email||""),{pendingPayment:true,pendingPack:5},{merge:true});
-                setShowPayment(false);
-                toast("✅ Après paiement, contactez-nous sur WhatsApp","ok");
-              }}>
+              <button className="pack-btn" style={{background:"linear-gradient(135deg,#1a6fd4,#0d4fa0)"}} onClick={()=>{ toast("Paiement en ligne bientôt disponible. Contactez-nous sur WhatsApp : +32460211559","ok"); }}>
                 <div className="pack-btn-left"><div className="pack-name">Pack 5 suivis</div><div className="pack-sub">9€ · 5 900 FCFA / suivi</div></div>
                 <div className="pack-price"><span style={{fontSize:14}}>29 500</span><span style={{fontSize:11,opacity:.7}}> FCFA</span></div>
               </button>
-              <button className="pack-btn" style={{background:"linear-gradient(135deg,#e85d04,#c44d00)"}} onClick={()=>{
-                const win = window.open("https://monniz.shop/pay/f9222e7f-19af-4c4e-bcc0-ab2945806402","_blank");
-                if (!win) { window.location.href = "https://monniz.shop/pay/f9222e7f-19af-4c4e-bcc0-ab2945806402"; }
-                setDoc(doc(db,"admins",adminUser?.email||""),{pendingPayment:true,pendingPack:10},{merge:true});
-                setShowPayment(false);
-                toast("✅ Après paiement, contactez-nous sur WhatsApp","ok");
-              }}>
+              <button className="pack-btn" style={{background:"linear-gradient(135deg,#e85d04,#c44d00)"}} onClick={()=>{ toast("Paiement en ligne bientôt disponible. Contactez-nous sur WhatsApp : +32460211559","ok"); }}>
                 <div className="pack-btn-left"><div className="pack-name">Pack 10 suivis</div><div className="pack-sub">8€ · 5 240 FCFA / suivi — 🔥</div></div>
                 <div className="pack-price"><span style={{fontSize:14}}>52 400</span><span style={{fontSize:11,opacity:.7}}> FCFA</span></div>
               </button>
-              <button className="pack-btn" style={{background:"linear-gradient(135deg,#5db832,#3a7a1e)"}} onClick={()=>{
-                const win = window.open("https://monniz.shop/pay/aca7151d-e497-4748-908a-1c0b8ab383af","_blank");
-                if (!win) { window.location.href = "https://monniz.shop/pay/aca7151d-e497-4748-908a-1c0b8ab383af"; }
-                setDoc(doc(db,"admins",adminUser?.email||""),{pendingPayment:true,pendingPack:20},{merge:true});
-                setShowPayment(false);
-                toast("✅ Après paiement, contactez-nous sur WhatsApp","ok");
-              }}>
+              <button className="pack-btn" style={{background:"linear-gradient(135deg,#5db832,#3a7a1e)"}} onClick={()=>{ toast("Paiement en ligne bientôt disponible. Contactez-nous sur WhatsApp : +32460211559","ok"); }}>
                 <div className="pack-btn-left"><div className="pack-name">Pack 20 suivis</div><div className="pack-sub">7€ · 4 585 FCFA / suivi — Meilleur prix</div></div>
                 <div className="pack-price"><span style={{fontSize:14}}>91 700</span><span style={{fontSize:11,opacity:.7}}> FCFA</span></div>
               </button>
-              <p className="pay-note">Après paiement envoyez la preuve sur WhatsApp :<br/><strong style={{color:"var(--blue)"}}>+32460211559</strong></p>
+              <p className="pay-note">Paiement en ligne bientôt disponible. Pour commander un pack, contactez-nous sur WhatsApp :<br/><strong style={{color:"var(--blue)"}}>+32460211559</strong></p>
               <span className="pay-cancel" onClick={()=>{setShowPayment(false);setPendingGen(false);}}>Annuler</span>
             </div>
           </div>
