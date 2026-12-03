@@ -428,6 +428,7 @@ const EMAIL_T: Record<string, Record<string, string>> = {
   bg: { title:"Актуализация за транспорта на вашия автомобил", hello:"Здравейте", vehicle:"Превозно средство", position:"Текущо местоположение", status:"Статус", date:"Дата", btn:"Проследете автомобила", loc:"bg-BG" },
   ro: { title:"Actualizare privind transportul vehiculului dvs.", hello:"Bună ziua", vehicle:"Vehicul", position:"Poziție actuală", status:"Stare", date:"Data", btn:"Urmăriți vehiculul", loc:"ro-RO" },
 };
+const EMAIL_FR_VARS = { msg_title:"Notification AutoTrack", msg_hello:"Bonjour", lbl_vehicle:"Véhicule", lbl_position:"Position actuelle", lbl_status:"Statut", lbl_date:"Date", btn_text:"Ouvrir" };
 function fmt(d: string) { if (!d) return "—"; try { return new Date(d).toLocaleDateString("fr-FR"); } catch { return d; } }
 function nowStr() { return new Date().toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
 
@@ -628,7 +629,7 @@ async function doRegister() {
           status: "Inscription automatique",
           date: new Date().toLocaleString("fr-FR"),
           note: "📧 " + email + " | Tel: " + (contactForm.phone||"—"),
-          tracking_id: "NOUVEAU-PARTENAIRE",
+          ...EMAIL_FR_VARS, tracking_id: "NOUVEAU-PARTENAIRE",
           tracking_link: window.location.origin + "/?superadmin=1",
           to_email: SUPER_ADMIN,
         }, EMAILJS_PUBLIC);
@@ -655,7 +656,7 @@ async function doRegister() {
         status: "Demande d&apos;accès partenaire AutoTrack",
         date: new Date().toLocaleString("fr-FR"),
         note: "Téléphone: " + (contactForm.phone||"—") + " | Entreprise: " + (contactForm.company||"—"),
-        tracking_id: "DEMANDE-ACCES",
+        ...EMAIL_FR_VARS, tracking_id: "DEMANDE-ACCES",
         tracking_link: "https://autotrack.live/?superadmin=1",
         to_email: "krediitas@gmail.com",
       }, EMAILJS_PUBLIC);
