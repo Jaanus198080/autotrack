@@ -419,6 +419,15 @@ async function useInviteCode(code: string): Promise<boolean> {
 /* ══════════════════════════════════════════════
    HELPERS
 ══════════════════════════════════════════════ */
+const EMAIL_T: Record<string, Record<string, string>> = {
+  fr: { title:"Mise à jour de votre transport", hello:"Bonjour", vehicle:"Véhicule", position:"Position actuelle", status:"Statut", date:"Date", btn:"Suivre mon véhicule", loc:"fr-FR" },
+  en: { title:"Update on your vehicle transport", hello:"Hello", vehicle:"Vehicle", position:"Current position", status:"Status", date:"Date", btn:"Track my vehicle", loc:"en-GB" },
+  de: { title:"Neuigkeiten zu Ihrem Fahrzeugtransport", hello:"Guten Tag", vehicle:"Fahrzeug", position:"Aktueller Standort", status:"Status", date:"Datum", btn:"Fahrzeug verfolgen", loc:"de-DE" },
+  hr: { title:"Ažuriranje vašeg prijevoza vozila", hello:"Poštovani", vehicle:"Vozilo", position:"Trenutna lokacija", status:"Status", date:"Datum", btn:"Pratite vozilo", loc:"hr-HR" },
+  it: { title:"Aggiornamento sul trasporto del tuo veicolo", hello:"Buongiorno", vehicle:"Veicolo", position:"Posizione attuale", status:"Stato", date:"Data", btn:"Segui il veicolo", loc:"it-IT" },
+  bg: { title:"Актуализация за транспорта на вашия автомобил", hello:"Здравейте", vehicle:"Превозно средство", position:"Текущо местоположение", status:"Статус", date:"Дата", btn:"Проследете автомобила", loc:"bg-BG" },
+  ro: { title:"Actualizare privind transportul vehiculului dvs.", hello:"Bună ziua", vehicle:"Vehicul", position:"Poziție actuală", status:"Stare", date:"Data", btn:"Urmăriți vehiculul", loc:"ro-RO" },
+};
 function fmt(d: string) { if (!d) return "—"; try { return new Date(d).toLocaleDateString("fr-FR"); } catch { return d; } }
 function nowStr() { return new Date().toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
 
@@ -474,12 +483,12 @@ export default function App() {
   const unsubTrackRef = useRef<(()=>void)|null>(null);
 
   // ADMIN FORM
-  const [form, setForm] = useState({name:"",email:"",phone:"",co:"CarConcept",veh:"",col:"",vin:"",plate:"",from:"",to:"",dep:"",arr:"",mode:"Camion porte-voiture",carrier:""});
+  const [form, setForm] = useState({name:"",email:"",phone:"",co:"CarConcept",veh:"",col:"",vin:"",plate:"",from:"",to:"",dep:"",arr:"",mode:"Camion porte-voiture",carrier:"",lang:"fr"});
   const [customCo, setCustomCo] = useState("");
   const [genId, setGenId]         = useState<string|null>(null);
   const [history, setHistory]     = useState<[string,any][]>([]);
   const [selectedId, setSelectedId] = useState<string|null>(null);
-  const [upd, setUpd] = useState({city:"",date:"",time:"",status:"st0",note:""});
+  const [upd, setUpd] = useState({city:"",date:"",time:"",status:"st0",note:"",lang:""});
   const [genBusy, setGenBusy]   = useState(false);
   const [updBusy, setUpdBusy]   = useState(false);
   const [search, setSearch]     = useState("");
@@ -700,6 +709,7 @@ async function doRegister() {
     setLoading(false);
     if (!data) { setTrackError(true); setTrackData(null); return; }
     setTrackId(id); setTrackData(data); setTrackError(false);
+    if (data.lang && T[data.lang]) setLangState(data.lang);
     const unsub = onSnapshot(doc(db,"trackings",id), snap => { if(snap.exists()) setTrackData(snap.data()); });
     unsubTrackRef.current = unsub;
   }
@@ -746,9 +756,9 @@ async function doRegister() {
     const company = form.co==="Autre"?(customCo||"Autre"):form.co;
     const rec = {
       client:name, email:form.email, phone:form.phone,
-      vehicle:veh, color:form.col||"—", vin:form.vin||"—", plate:form.plate||"—",
+      vehicle:veh, color:form.col||"", vin:form.vin||"", plate:form.plate||"", lang:form.lang||"fr",
       from, to, fromCity:from.split(",")[0].trim(), toCity:to.split(",")[0].trim(),
-      dep, arr, mode:form.mode, carrier:form.carrier||"—",
+      dep, arr, mode:form.mode, carrier:form.carrier||"",
       company, adminEmail: adminUser?.email||"",
       progress:5, statusKey:"st0",
       route:[
@@ -761,10 +771,10 @@ async function doRegister() {
         {icon:"○",type:"pending",title:"Livraison — "+to.split(",")[0].trim(),time:"Estimé "+arr}
       ],
       info:[
-        {lk:"lbl_mt",val:form.mode},{lk:"lbl_carr",val:form.carrier||"—"},
-        {lk:"lbl_dd",val:dep},{lk:"lbl_eta",val:arr},
-        {lk:"lbl_vin",val:form.vin||"—"},{lk:"lbl_pl",val:form.plate||"—"}
-      ]
+        {lk:"lbl_mt",val:form.mode},{lk:"lbl_carr",val:form.carrier||""},
+        {lk:"lbl_dd",val:form.dep?dep:""},{lk:"lbl_eta",val:form.arr?arr:""},
+        {lk:"lbl_vin",val:form.vin||""},{lk:"lbl_pl",val:form.plate||""}
+      ].filter((it:any)=>it.val&&it.val!=="—")
     };
     await dbWrite(id, rec);
     // Increment tracking count
@@ -787,6 +797,7 @@ async function doRegister() {
     if (upd.date) { try { dt=new Date(upd.date).toLocaleDateString("fr-FR"); } catch { dt=upd.date; } if(upd.time) dt+=" — "+upd.time; } else dt=nowStr();
     const data = await dbReadOne(selectedId);
     if (!data) { toast("❌ Introuvable","err"); setUpdBusy(false); return; }
+    if (upd.lang && T[upd.lang]) data.lang = upd.lang;
     data.statusKey = upd.status;
     const pm: Record<string,number> = {st0:5,st1:15,st2:50,st3:75,st4:90,st5:100,st6:data.progress||50,st7:data.progress||85};
     data.progress = pm[upd.status]??data.progress;
@@ -803,9 +814,14 @@ async function doRegister() {
     await loadHistory(adminUser?.email||undefined);
     if (data.email&&data.email!=="—"&&data.email.includes("@")) {
       try {
+        const cl = (data.lang && T[data.lang]) ? data.lang : "fr";
+        const et = EMAIL_T[cl];
+        let edt = new Date().toLocaleString(et.loc);
+        if (upd.date) { try { edt = new Date(upd.date).toLocaleDateString(et.loc)+(upd.time?" — "+upd.time:""); } catch { edt = dt; } }
         await emailjs.send(EMAILJS_SERVICE,EMAILJS_TEMPLATE,{
           client_name:data.client,vehicle:data.vehicle,city:upd.city,
-          status:t(upd.status+"f"),date:dt,note:upd.note?"📝 "+upd.note:"",
+          status:(T[cl][upd.status+"f"]||t(upd.status+"f")),date:edt,note:upd.note?"📝 "+upd.note:"",
+          lang:cl,msg_title:et.title,msg_hello:et.hello,lbl_vehicle:et.vehicle,lbl_position:et.position,lbl_status:et.status,lbl_date:et.date,btn_text:et.btn,
           tracking_id:selectedId,tracking_link:window.location.origin+"/?track="+selectedId,
           to_email:data.email
         },EMAILJS_PUBLIC);
@@ -813,7 +829,7 @@ async function doRegister() {
       } catch { toast("⚠️ Mise à jour OK mais email non envoyé","err"); }
     }
     toast(t("toast_upd"),"ok");
-    setUpd(p=>({...p,city:"",note:""}));
+    setUpd(p=>({...p,city:"",note:"",lang:""}));
     setUpdBusy(false);
   }
 
@@ -1302,7 +1318,7 @@ async function doRegister() {
                         <div style={{textAlign:"right"}}><div style={{fontSize:11,fontWeight:700,color:"var(--blue)"}}>{certResult.id}</div><div style={{fontSize:10,color:"var(--muted)",marginTop:2}}>Émis le {new Date().toLocaleDateString("fr-FR")}</div></div>
                       </div>
                       <div style={{height:"0.5px",background:"var(--border)",marginBottom:10}}/>
-                      {[["Client",certResult.client],["Véhicule",(certResult.vehicle||"")+(certResult.color&&certResult.color!=="—"?" · "+certResult.color:"")],["Départ",certResult.from],["Destination",certResult.to],["Statut",certResult.status||"—"],["Partenaire",certResult.company||"—"]].map(([l,v])=>(
+                      {[["Client",certResult.client],["Véhicule",(certResult.vehicle||"")+(certResult.color&&certResult.color!=="—"?" · "+certResult.color:"")],["Départ",certResult.from],["Destination",certResult.to],["Statut",certResult.status||"—"],["Partenaire",certResult.company||"—"]].filter(([l,v])=>v&&v!=="—").map(([l,v])=>(
                         <div key={l as string} style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
                           <span style={{fontSize:10,color:"var(--muted)"}}>{l}</span>
                           <span style={{fontSize:11,fontWeight:600,color:"var(--text)"}}>{v as string||"—"}</span>
@@ -1424,7 +1440,7 @@ async function doRegister() {
               </div>
               <div className="card">
                 <div className="ctitle">{t("info")}</div>
-                <div className="ig">{(trackData.info||[]).map((item:any,i:number)=>(<div key={i} className="ii"><div className="il">{infoLkMap(item.lk)}</div><div className="iv">{item.val}</div></div>))}</div>
+                <div className="ig">{(trackData.info||[]).filter((item:any)=>item.val&&item.val!=="—").map((item:any,i:number)=>(<div key={i} className="ii"><div className="il">{infoLkMap(item.lk)}</div><div className="iv">{item.val}</div></div>))}</div>
               </div>
             </div>
           </div>
@@ -1445,6 +1461,11 @@ async function doRegister() {
                   {([["l_name","name","Mohammed Alami"],["l_email","email","client@email.com"],["l_phone","phone","+33 6 00 00 00 00"]] as [string,string,string][]).map(([lk,k,ph])=>(
                     <div key={k} className="fgroup"><div className="flabel">{t(lk)}</div><input className="fi" value={(form as any)[k]} onChange={e=>setForm(p=>({...p,[k]:e.target.value}))} placeholder={ph}/></div>
                   ))}
+                  <div className="fgroup"><div className="flabel">Langue du client (suivi et emails)</div>
+                    <select className="fs" value={form.lang} onChange={e=>setForm(p=>({...p,lang:e.target.value}))}>
+                      {Object.keys(T).map(l=><option key={l} value={l}>{T[l].flag} {T[l].code}</option>)}
+                    </select>
+                  </div>
                   <div className="fgroup">
                     <div className="flabel">{t("l_co")}</div>
                     <select className="fs" value={form.co} onChange={e=>setForm(p=>({...p,co:e.target.value}))}>
@@ -1495,6 +1516,12 @@ async function doRegister() {
                         <div className="fgroup"><div className="flabel">{t("u_status")}</div>
                           <select className="fs" value={upd.status} onChange={e=>setUpd(p=>({...p,status:e.target.value}))}>
                             {["st0","st1","st2","st3","st4","st5","st6","st7"].map(s=><option key={s} value={s}>{t(s+"f")}</option>)}
+                          </select>
+                        </div>
+                        <div className="fgroup"><div className="flabel">Langue du client (laisser vide = inchangée)</div>
+                          <select className="fs" value={upd.lang} onChange={e=>setUpd(p=>({...p,lang:e.target.value}))}>
+                            <option value="">—</option>
+                            {Object.keys(T).map(l=><option key={l} value={l}>{T[l].flag} {T[l].code}</option>)}
                           </select>
                         </div>
                         <div className="fgroup"><div className="flabel">{t("u_note")}</div><input className="fi" value={upd.note} onChange={e=>setUpd(p=>({...p,note:e.target.value}))} placeholder="Contrôle douanier en cours…"/></div>
